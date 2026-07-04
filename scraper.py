@@ -1,8 +1,5 @@
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
+import requests
 from bs4 import BeautifulSoup
-import time
 
 from database import (
     create_database,
@@ -21,34 +18,19 @@ from pdf_downloader import download_pdf
 create_database()
 
 print("========================================")
-print("      KPSC SMART NOTIFIER v4.0")
+print("      KPSC SMART NOTIFIER v5.0")
 print("========================================")
-print("Opening KPSC Website...")
+print("Opening KPSC Notifications...")
 
-driver = webdriver.Chrome(
-    service=Service(ChromeDriverManager().install())
-)
+URL = "https://kpsc.kar.nic.in/notification.html"
 
-driver.maximize_window()
+response = requests.get(URL, timeout=30)
 
-driver.get("https://kpsc.kar.nic.in/indexk.html")
-
-time.sleep(3)
-
-# Open Notifications page
-driver.execute_script("getContent('notification.html');")
-
-time.sleep(5)
+response.raise_for_status()
 
 print("Notifications page loaded.")
 
-html = driver.page_source
-
-driver.quit()
-
-print("Parsing HTML...")
-
-soup = BeautifulSoup(html, "html.parser")
+soup = BeautifulSoup(response.text, "html.parser")
 
 rows = soup.find_all("tr")
 
@@ -67,6 +49,7 @@ for row in rows:
         continue
 
     title = link.get_text(" ", strip=True)
+
     href = link.get("href")
 
     if not href:
@@ -92,29 +75,17 @@ for row in rows:
     print(href)
     print("-" * 100)
 
-    # ===========================
-    # DOWNLOAD PDF
-    # ===========================
-
     try:
         download_pdf(href)
     except Exception as e:
         print("❌ PDF Download Error")
         print(e)
 
-    # ===========================
-    # SEND EMAIL
-    # ===========================
-
     try:
         send_email(title, href)
     except Exception as e:
         print("❌ Email Error")
         print(e)
-
-    # ===========================
-    # SEND WHATSAPP
-    # ===========================
 
     try:
         send_whatsapp(title, href)
