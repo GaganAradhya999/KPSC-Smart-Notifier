@@ -1,9 +1,26 @@
+import os
 import sqlite3
 
-DATABASE = "data/notifications.db"
+# ==========================================================
+# DATABASE PATH
+# ==========================================================
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DATA_FOLDER = os.path.join(BASE_DIR, "data")
+
+DATABASE = os.path.join(DATA_FOLDER, "notifications.db")
+
+
+# ==========================================================
+# CREATE DATABASE
+# ==========================================================
 
 def create_database():
+
+    # Create data folder if it doesn't exist
+    os.makedirs(DATA_FOLDER, exist_ok=True)
+
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
@@ -20,12 +37,19 @@ def create_database():
     conn.close()
 
 
+# ==========================================================
+# CHECK IF NOTIFICATION EXISTS
+# ==========================================================
+
 def notification_exists(link):
+
+    create_database()
+
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
     cursor.execute(
-        "SELECT id FROM notifications WHERE link = ?",
+        "SELECT id FROM notifications WHERE link=?",
         (link,)
     )
 
@@ -36,12 +60,22 @@ def notification_exists(link):
     return result is not None
 
 
+# ==========================================================
+# SAVE NOTIFICATION
+# ==========================================================
+
 def save_notification(title, link):
+
+    create_database()
+
     conn = sqlite3.connect(DATABASE)
     cursor = conn.cursor()
 
     cursor.execute(
-        "INSERT INTO notifications(title, link) VALUES(?, ?)",
+        """
+        INSERT INTO notifications(title, link)
+        VALUES(?, ?)
+        """,
         (title, link)
     )
 
@@ -49,6 +83,13 @@ def save_notification(title, link):
     conn.close()
 
 
+# ==========================================================
+# TEST
+# ==========================================================
+
 if __name__ == "__main__":
+
     create_database()
+
     print("✅ Database Ready")
+    print(DATABASE)
