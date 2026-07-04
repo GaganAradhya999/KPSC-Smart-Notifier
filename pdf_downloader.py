@@ -1,51 +1,54 @@
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from webdriver_manager.chrome import ChromeDriverManager
 import os
-import time
+import requests
 
+# ==========================================================
+# DOWNLOAD FOLDER
+# ==========================================================
 
-DOWNLOAD_FOLDER = os.path.join(os.getcwd(), "downloads")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+DOWNLOAD_FOLDER = os.path.join(BASE_DIR, "downloads")
+
 os.makedirs(DOWNLOAD_FOLDER, exist_ok=True)
 
 
+# ==========================================================
+# DOWNLOAD PDF
+# ==========================================================
+
 def download_pdf(url):
-
-    options = webdriver.ChromeOptions()
-
-    prefs = {
-        "download.default_directory": DOWNLOAD_FOLDER,
-        "download.prompt_for_download": False,
-        "download.directory_upgrade": True,
-        "plugins.always_open_pdf_externally": True
-    }
-
-    options.add_experimental_option("prefs", prefs)
-
-    driver = webdriver.Chrome(
-        service=Service(ChromeDriverManager().install()),
-        options=options
-    )
 
     try:
 
+        filename = url.split("/")[-1]
+
+        filepath = os.path.join(DOWNLOAD_FOLDER, filename)
+
         print("Downloading PDF...")
 
-        driver.get(url)
+        response = requests.get(url, timeout=60)
 
-        time.sleep(8)
+        response.raise_for_status()
+
+        with open(filepath, "wb") as f:
+            f.write(response.content)
 
         print("✅ PDF Downloaded Successfully")
+        print(filepath)
+
+        return filepath
 
     except Exception as e:
 
         print("❌ PDF Download Error")
         print(e)
 
-    finally:
+        return None
 
-        driver.quit()
 
+# ==========================================================
+# TEST
+# ==========================================================
 
 if __name__ == "__main__":
 
