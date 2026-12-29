@@ -1,18 +1,9 @@
-import os
 import smtplib
 from datetime import datetime
-from dotenv import load_dotenv
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 
-# =====================================
-# LOAD ENVIRONMENT VARIABLES
-# =====================================
-
-load_dotenv()
-
-EMAIL = os.getenv("EMAIL")
-PASSWORD = os.getenv("EMAIL_PASSWORD")
+from config import EMAIL, EMAIL_PASSWORD as PASSWORD
 
 # =====================================
 # SEND EMAIL
@@ -66,10 +57,12 @@ def send_email(title, link):
         server.quit()
 
         print("✅ Email Sent Successfully")
+        return True
 
     except Exception as e:
         print("❌ Email Error")
         print(e)
+        return False
 
 
 # =====================================

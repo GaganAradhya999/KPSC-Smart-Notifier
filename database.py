@@ -73,7 +73,7 @@ def save_notification(title, link):
 
     cursor.execute(
         """
-        INSERT INTO notifications(title, link)
+        INSERT OR IGNORE INTO notifications(title, link)
         VALUES(?, ?)
         """,
         (title, link)

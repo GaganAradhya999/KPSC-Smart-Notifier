@@ -1,16 +1,7 @@
-import os
 import requests
-from dotenv import load_dotenv
 
-# =====================================
-# LOAD ENVIRONMENT VARIABLES
-# =====================================
-
-load_dotenv()
-
-ACCESS_TOKEN = os.getenv("WHATSAPP_ACCESS_TOKEN")
-PHONE_NUMBER_ID = os.getenv("PHONE_NUMBER_ID")
-RECIPIENT = os.getenv("RECIPIENT")
+from config import PHONE_NUMBER_ID, RECIPIENT
+from config import WHATSAPP_ACCESS_TOKEN as ACCESS_TOKEN
 
 
 def send_whatsapp(title, link):
@@ -45,7 +36,8 @@ def send_whatsapp(title, link):
         response = requests.post(
             url,
             headers=headers,
-            json=payload
+            json=payload,
+            timeout=30
         )
 
         print("\n======================================")
@@ -62,12 +54,15 @@ def send_whatsapp(title, link):
 
         if response.status_code == 200:
             print("✅ WhatsApp Sent Successfully")
-        else:
-            print("❌ WhatsApp Error")
+            return True
+
+        print("❌ WhatsApp Error")
+        return False
 
     except Exception as e:
         print("Exception:")
         print(e)
+        return False
 
 
 if __name__ == "__main__":

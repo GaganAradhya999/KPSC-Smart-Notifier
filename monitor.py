@@ -1,9 +1,11 @@
-import time
+"""Run the scraper on a fixed interval (default: every 5 minutes)."""
+
 import subprocess
 import sys
+import time
 from datetime import datetime
 
-CHECK_INTERVAL = 300  # 5 minutes
+from config import CHECK_INTERVAL_SECONDS
 
 
 def run_scraper():
@@ -14,21 +16,25 @@ def run_scraper():
     print("Checking KPSC Website...\n")
 
     # Use the same Python interpreter that is running monitor.py
-    subprocess.run([sys.executable, "scraper.py"])
+    subprocess.run([sys.executable, "scraper.py"], check=False)
 
-    print("\nNext check in 5 minutes...")
+    print(f"\nNext check in {CHECK_INTERVAL_SECONDS // 60} minutes...")
     print("=" * 60)
 
 
-print("=" * 60)
-print("KPSC SMART NOTIFIER STARTED")
-print("=" * 60)
-print("Monitoring KPSC every 5 minutes...\n")
+def main():
+    print("=" * 60)
+    print("KPSC SMART NOTIFIER STARTED")
+    print("=" * 60)
+    print(f"Monitoring KPSC every {CHECK_INTERVAL_SECONDS // 60} minutes...\n")
 
-try:
-    while True:
-        run_scraper()
-        time.sleep(CHECK_INTERVAL)
+    try:
+        while True:
+            run_scraper()
+            time.sleep(CHECK_INTERVAL_SECONDS)
+    except KeyboardInterrupt:
+        print("\nNotifier stopped.")
 
-except KeyboardInterrupt:
-    print("\nNotifier stopped.")
+
+if __name__ == "__main__":
+    main()
