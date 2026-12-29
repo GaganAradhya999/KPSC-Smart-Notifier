@@ -1,5 +1,6 @@
 # 📢 KPSC Smart Notifier
 
+
 **Never miss a KPSC recruitment notification again.**
 
 KPSC Smart Notifier watches the official
